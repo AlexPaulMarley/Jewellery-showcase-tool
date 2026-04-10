@@ -7,7 +7,10 @@ A Next.js + WebAR app that lets users:
 3. **Try on** rings via the front camera, with the model locked to the user's
    ring finger by MediaPipe Hand Landmarker hand tracking.
 
-Built for hosting on Vercel.
+Hosted as a **fully static export** — runs on any free static host
+(GitHub Pages, Cloudflare Pages, Netlify, Surge, etc.). There is no server
+runtime: the catalog is a static JSON file and all camera/AR work happens
+in the browser.
 
 ## Stack
 
@@ -80,6 +83,64 @@ Alternatively expose `npm run dev` via [`ngrok`](https://ngrok.com/):
 ```bash
 ngrok http 3000
 ```
+
+## Free hosting
+
+The app is configured for **static export** (`output: 'export'` in
+`next.config.js`), so `npm run build` produces a fully static `out/` folder
+that can be served from any static host. No server runtime, no API routes,
+no environment variables required at runtime.
+
+### Option 1 — GitHub Pages (recommended, zero-config)
+
+A GitHub Actions workflow is already included at
+`.github/workflows/deploy.yml`. To enable it:
+
+1. Push the project to GitHub (the repo name should match the
+   `NEXT_PUBLIC_BASE_PATH` in the workflow — `jewellery-showcase-tool` by
+   default; edit the workflow if your repo is named differently).
+2. In the repo, go to **Settings → Pages** and set **Source** to
+   **GitHub Actions**.
+3. Merge to `main` (or trigger the workflow manually from the **Actions**
+   tab). The workflow builds the static export and publishes it.
+4. Your app will be live at
+   `https://<your-username>.github.io/jewellery-showcase-tool/`.
+
+GitHub Pages serves over HTTPS by default, which the camera APIs require.
+
+QR codes should encode URLs like
+`https://<your-username>.github.io/jewellery-showcase-tool/product/sku-001/`.
+
+### Option 2 — Cloudflare Pages, Netlify, etc.
+
+Any static host works. Build command and publish directory:
+
+```
+Build command:    npm run build
+Publish directory: out
+```
+
+These hosts serve at the domain root, so leave `NEXT_PUBLIC_BASE_PATH`
+**unset**. Cloudflare Pages and Netlify both have free tiers with HTTPS.
+
+### Option 3 — Self-host the `out/` folder
+
+```bash
+NEXT_PUBLIC_BASE_PATH= npm run build
+npx serve out
+```
+
+Anything that can serve static files (nginx, Caddy, `python -m http.server`)
+will work, as long as it's behind HTTPS in production.
+
+### Note on basePath
+
+If you're hosting under a subpath (like GitHub Pages project sites), you
+**must** set `NEXT_PUBLIC_BASE_PATH=/your-subpath` at build time. Asset URLs
+declared in `data/products.json` (e.g. `/models/ring-001.glb`) are passed
+through `lib/basePath.ts:withBase()` so they resolve correctly under any
+basePath. Routes via `<Link>` and `useRouter` are prefixed by Next.js
+automatically.
 
 ## How the WebAR ring tracking works
 

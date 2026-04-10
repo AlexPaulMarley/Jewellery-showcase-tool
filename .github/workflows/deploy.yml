@@ -1,0 +1,71 @@
+name: Deploy to GitHub Pages
+
+# Builds the static export and publishes it via GitHub Pages.
+# Triggers on pushes to main and on manual dispatch (so you can deploy from
+# any branch). Adjust `NEXT_PUBLIC_BASE_PATH` below if your repo is renamed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Avoid concurrent deploys stomping each other.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Build static export
+        env:
+          # Project sites on GitHub Pages live under /<repo>/, so the app
+          # must be built with a matching basePath.
+          NEXT_PUBLIC_BASE_PATH: /jewellery-showcase-tool
+        run: npm run build
+
+      - name: Add .nojekyll
+        # Tells GitHub Pages not to run Jekyll, which would strip _next/.
+        run: touch out/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

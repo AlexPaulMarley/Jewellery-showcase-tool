@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ModelViewer from '@/components/ModelViewer';
+import { withBase } from '@/lib/basePath';
 import { getProduct, listProductIds } from '@/lib/products';
 
 interface PageProps {
@@ -10,6 +11,9 @@ interface PageProps {
 export async function generateStaticParams() {
   return listProductIds().map((id) => ({ id }));
 }
+
+// Required for `output: 'export'` — only the SKUs in products.json are built.
+export const dynamicParams = false;
 
 export default async function ProductPage({ params }: PageProps) {
   const { id } = await params;
@@ -22,7 +26,7 @@ export default async function ProductPage({ params }: PageProps) {
       <p className="subtitle">{product.description}</p>
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        <ModelViewer src={product.glb} alt={product.name} />
+        <ModelViewer src={withBase(product.glb)} alt={product.name} />
       </div>
 
       <div className="btn-row" style={{ marginTop: 16 }}>

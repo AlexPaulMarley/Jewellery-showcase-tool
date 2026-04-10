@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ArTryOn from '@/components/ArTryOn';
+import { withBase } from '@/lib/basePath';
 import { getProduct, listProductIds } from '@/lib/products';
 
 interface PageProps {
@@ -10,6 +11,9 @@ interface PageProps {
 export async function generateStaticParams() {
   return listProductIds().map((id) => ({ id }));
 }
+
+// Required for `output: 'export'` — only the SKUs in products.json are built.
+export const dynamicParams = false;
 
 export default async function TryOnPage({ params }: PageProps) {
   const { id } = await params;
@@ -25,7 +29,7 @@ export default async function TryOnPage({ params }: PageProps) {
       </p>
 
       <ArTryOn
-        glb={product.glb}
+        glb={withBase(product.glb)}
         ringAnchor={product.ringAnchor}
         ringScaleK={product.ringScaleK}
       />
