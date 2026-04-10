@@ -1,0 +1,18 @@
+{
+  "sku-001": {
+    "name": "Classic Solitaire",
+    "description": "A timeless 18k gold solitaire with a brilliant-cut centre stone.",
+    "glb": "/models/ring-001.glb",
+    "tryOn": true,
+    "ringAnchor": "base",
+    "ringScaleK": 0.0025
+  },
+  "sku-002": {
+    "name": "Eternity Band",
+    "description": "Pavé-set diamonds running the full circumference of a polished band.",
+    "glb": "/models/ring-002.glb",
+    "tryOn": true,
+    "ringAnchor": "mid",
+    "ringScaleK": 0.0028
+  }
+}
