@@ -28,3 +28,12 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+certificates
+.env.*
+__pycache__/
+.venv/
+venv/
+dist/
+*.log
+Thumbs.db
